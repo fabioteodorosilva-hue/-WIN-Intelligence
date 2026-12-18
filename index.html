@@ -86,15 +86,15 @@ small{color:var(--muted)}footer{padding:18px 0;color:var(--muted);font-size:11px
 <script>
 const $=id=>document.getElementById(id);
 let allBars=[];
-function norm(s){return (s||'').toString().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
-function parseNum(v){if(v==null)return NaN;let s=String(v).trim().replace(/\\s/g,'');if(!s)return NaN;
- if(s.includes(',')&&s.includes('.')){if(s.lastIndexOf(',')>s.lastIndexOf('.'))s=s.replace(/\\./g,'').replace(',','.');else s=s.replace(/,/g,'');}
+function norm(s){return (s||'').toString().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function parseNum(v){if(v==null)return NaN;let s=String(v).trim().replace(/\s/g,'');if(!s)return NaN;
+ if(s.includes(',')&&s.includes('.')){if(s.lastIndexOf(',')>s.lastIndexOf('.'))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');}
  else if(s.includes(','))s=s.replace(',','.');return Number(s);}
 function parseDate(v){let s=String(v||'').trim();if(!s)return null;
- let m=s.match(/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})(?:\\s+(\\d{1,2}):(\\d{2})(?::(\\d{2}))?)?$/);
+ let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
  if(m)return new Date(+m[3],+m[2]-1,+m[1],+(m[4]||0),+(m[5]||0),+(m[6]||0));
  let d=new Date(s);return isNaN(d)?null:d;}
-function parseCSV(txt){let lines=txt.replace(/^\\uFEFF/,'').split(/\\r?\\n/).filter(x=>x.trim());if(lines.length<2)throw Error('CSV vazio ou sem linhas de dados.');
+function parseCSV(txt){let lines=txt.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(lines.length<2)throw Error('CSV vazio ou sem linhas de dados.');
  let sep=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?';':',';
  const split=line=>{let out=[],cur='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c=='"'){if(q&&line[i+1]=='"'){cur+='"';i++;}else q=!q;}else if(c===sep&&!q){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out;};
  let head=split(lines[0]).map(norm), ix={};
@@ -102,7 +102,7 @@ function parseCSV(txt){let lines=txt.replace(/^\\uFEFF/,'').split(/\\r?\\n/).fil
  ix.date=find(['datahora','datetime','timestamp','data']);ix.time=find(['hora']);
  ix.open=find(['abertura','open']);ix.high=find(['maxima','high']);ix.low=find(['minima','low']);ix.close=find(['fechamento','close','ultimo','last']);ix.vol=find(['volume','quantidade','qtd']);
  if(ix.date<0||ix.open<0||ix.high<0||ix.low<0||ix.close<0)throw Error('Não reconheci as colunas. Preciso de data/hora, abertura, máxima, mínima e fechamento. Verifique o cabeçalho do CSV.');
- let out=[];for(let i=1;i<lines.length;i++){let a=split(lines[i]);let dt=parseDate(a[ix.date]);if(dt&&ix.time>=0&&a[ix.date].trim().length<=10){let t=a[ix.time]||'00:00';let z=t.match(/(\\d{1,2}):(\\d{2})(?::(\\d{2}))?/);if(z)dt.setHours(+z[1],+z[2],+(z[3]||0));}
+ let out=[];for(let i=1;i<lines.length;i++){let a=split(lines[i]);let dt=parseDate(a[ix.date]);if(dt&&ix.time>=0&&a[ix.date].trim().length<=10){let t=a[ix.time]||'00:00';let z=t.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);if(z)dt.setHours(+z[1],+z[2],+(z[3]||0));}
  let o=parseNum(a[ix.open]),h=parseNum(a[ix.high]),l=parseNum(a[ix.low]),c=parseNum(a[ix.close]),v=ix.vol>=0?parseNum(a[ix.vol]):0;
  if(dt&&[o,h,l,c].every(Number.isFinite)&&h>=Math.max(o,c,l)&&l<=Math.min(o,c,h))out.push({dt,o,h,l,c,v:Number.isFinite(v)?v:0});}
  if(!out.length)throw Error('Nenhuma linha válida encontrada. Confira formato de data e números.');
@@ -121,5 +121,5 @@ function render(data,rawCount){let days=new Set(data.map(b=>keyDay(b.dt))).size;
  allBars=data;}
 function load(txt,source){try{let p=parseCSV(txt);let m5=aggregate5(p.out);calc(m5);render(m5,p.out.length);$('status').className='notice';$('status').textContent='Arquivo lido: '+p.out.length.toLocaleString('pt-BR')+' candles válidos; '+m5.length.toLocaleString('pt-BR')+' candles M5 gerados. Dados carregados localmente.';$('mapping').textContent='Cabeçalhos identificados: '+p.head.join(' | ');}catch(e){$('status').textContent='Não foi possível processar: '+e.message;$('mapping').textContent='';}}
 $('csvFile').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>load(r.result,f.name);r.readAsText(f);});
-$('demoBtn').addEventListener('click',()=>{let s='data;abertura;maxima;minima;fechamento;volume\\n';let base=new Date(2026,10,2,9,0);for(let d=0;d<3;d++)for(let i=0;i<72;i++){let dt=new Date(base);dt.setDate(base.getDate()+d);dt.setMinutes(i);let x=128000+d*250+i*2+Math.sin(i/5)*18;let o=x-3,c=x+Math.sin(i/3)*8,h=Math.max(o,c)+7,l=Math.min(o,c)-7;s+=dt.toLocaleDateString('pt-BR')+' '+dt.toLocaleTimeString('pt-BR')+';'+o.toFixed(2)+';'+h.toFixed(2)+';'+l.toFixed(2)+';'+c.toFixed(2)+';'+(100+i*3)+'\\n';}load(s,'demo');$('status').textContent='Exemplo demonstrativo carregado. NÃO são cotações reais e não devem ser usados para avaliar a estratégia.';});
+$('demoBtn').addEventListener('click',()=>{let s='data;abertura;maxima;minima;fechamento;volume\n';let base=new Date(2026,10,2,9,0);for(let d=0;d<3;d++)for(let i=0;i<72;i++){let dt=new Date(base);dt.setDate(base.getDate()+d);dt.setMinutes(i);let x=128000+d*250+i*2+Math.sin(i/5)*18;let o=x-3,c=x+Math.sin(i/3)*8,h=Math.max(o,c)+7,l=Math.min(o,c)-7;s+=dt.toLocaleDateString('pt-BR')+' '+dt.toLocaleTimeString('pt-BR')+';'+o.toFixed(2)+';'+h.toFixed(2)+';'+l.toFixed(2)+';'+c.toFixed(2)+';'+(100+i*3)+'\n';}load(s,'demo');$('status').textContent='Exemplo demonstrativo carregado. NÃO são cotações reais e não devem ser usados para avaliar a estratégia.';});
 </script></body></html>
