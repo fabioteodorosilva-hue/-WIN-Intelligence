@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>WIN Intelligence — Laboratório de Dados</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--line:#263650;--txt:#e8eef8;--muted:#9aabc2;--green:#2bd18b;--red:#ff6878;--amber:#ffc15a;--blue:#72a9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:22px 16px 16px;background:linear-gradient(130deg,#12223b,#0b1220);border-bottom:1px solid var(--line)}
+.wrap{max-width:1100px;margin:auto;padding:0 14px}h1{font-size:23px;margin:0 0 5px;letter-spacing:.3px}h2{font-size:16px;margin:0 0 12px}p{color:var(--muted);line-height:1.5;margin:5px 0}
+.eyebrow{color:var(--blue);font-weight:700;font-size:11px;letter-spacing:1.3px}
+main{padding:16px 0 40px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;min-width:0}
+.k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}.v{font-size:22px;font-weight:750;margin-top:6px;overflow-wrap:anywhere}.sub{font-size:11px;color:var(--muted);margin-top:3px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+button,.filebtn{border:0;border-radius:9px;background:var(--blue);color:#081326;font-weight:750;padding:11px 14px;cursor:pointer;display:inline-block;text-align:center}
+button.secondary{background:#263650;color:var(--txt);border:1px solid #3a4e6c}
+input[type=file]{display:none}.filebtn{min-width:150px}
+.notice{border-left:3px solid var(--amber);padding:10px 12px;background:#241f17;border-radius:7px;color:#f3d9a9;margin:12px 0}
+.good{color:var(--green)}.bad{color:var(--red)}.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.tablewrap{overflow:auto;max-height:340px}.pill{display:inline-block;border:1px solid var(--line);padding:4px 8px;border-radius:30px;color:var(--muted);font-size:11px}
+section{margin-top:13px}.two{display:grid;grid-template-columns:1.2fr .8fr;gap:10px}
+small{color:var(--muted)}footer{padding:18px 0;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.v{font-size:20px}}
+</style></head>
+<body>
+<header><div class="wrap">
+<div class="eyebrow">CENTRAL DE INTELIGÊNCIA • PROTÓTIPO 0.1</div>
+<h1>WIN Intelligence</h1>
+<p>Laboratório histórico para importar candles, validar dados e preparar o motor técnico do seu operacional.</p>
+</div></header>
+<main class="wrap">
+<section class="card">
+<h2>1. Importar histórico do WIN</h2>
+<p>Selecione um CSV de candles M1 ou M5. O processamento acontece neste navegador; o arquivo não é enviado para nenhum servidor.</p>
+<div class="row" style="margin-top:12px">
+<label class="filebtn" for="csvFile">Selecionar CSV</label><input id="csvFile" type="file" accept=".csv,.txt">
+<button class="secondary" id="demoBtn">Carregar exemplo demonstrativo</button>
+</div>
+<div id="status" class="notice">Aguardando arquivo. Para o estudo real, use histórico WIN com data/hora, abertura, máxima, mínima, fechamento e volume.</div>
+<div id="mapping" class="sub"></div>
+</section>
+<div class="grid">
+<div class="card"><div class="k">Pregões detectados</div><div class="v" id="days">—</div><div class="sub">No arquivo importado</div></div>
+<div class="card"><div class="k">Candles M5</div><div class="v" id="bars">—</div><div class="sub">Após agregação/validação</div></div>
+<div class="card"><div class="k">Preço mais recente</div><div class="v" id="last">—</div><div class="sub">Último fechamento</div></div>
+<div class="card"><div class="k">Cobertura</div><div class="v" id="coverage">—</div><div class="sub">Qualidade estrutural básica</div></div>
+</div>
+<div class="two">
+<section class="card">
+<h2>2. Indicadores calculados</h2>
+<table><tbody>
+<tr><td>VWAP diária</td><td id="vwap">—</td><td id="vwapState" class="muted">Aguardando dados</td></tr>
+<tr><td>EMA 20</td><td id="ema20">—</td><td>Sobre fechamento M5</td></tr>
+<tr><td>EMA 200</td><td id="ema200">—</td><td>Sobre fechamento M5</td></tr>
+<tr><td>Volume total</td><td id="volume">—</td><td>No arquivo importado</td></tr>
+</tbody></table>
+<div class="notice">As médias e a VWAP são calculadas a partir dos candles importados. A VWAP usa preço típico (máxima + mínima + fechamento) / 3 ponderado pelo volume e reinicia a cada pregão.</div>
+</section>
+<section class="card">
+<h2>3. Próximos módulos</h2>
+<p><span class="pill">Estrutura planejada</span></p>
+<p>• Macro: DI, WDO, ES, NQ, VIX e US10Y</p>
+<p>• Participantes: estrangeiros, institucionais e varejo, apenas quando identificáveis na fonte</p>
+<p>• Fluxo: agressão, delta, absorção e exaustão</p>
+<p>• Correlação: janelas móveis e defasagens</p>
+<p>• Backtest: rompimento, confirmação e gestão de risco</p>
+</section>
+</div>
+<section class="card">
+<h2>4. Amostra dos candles processados</h2>
+<div class="tablewrap"><table><thead><tr><th>Data/hora</th><th>Abertura</th><th>Máxima</th><th>Mínima</th><th>Fechamento</th><th>Volume</th><th>VWAP</th><th>EMA20</th><th>EMA200</th></tr></thead><tbody id="rows"><tr><td colspan="9" class="muted">Nenhum dado carregado.</td></tr></tbody></table></div>
+</section>
+<section class="card">
+<h2>5. Regras de integridade do estudo</h2>
+<p>• Não inventar dados ausentes nem classificar corretora como investidor final.</p>
+<p>• Não usar informação futura no cálculo de sinais históricos (sem look-ahead).</p>
+<p>• Separar resultados observados, estimativas e hipóteses.</p>
+<p>• Incluir custos, slippage e regras explícitas de entrada/saída antes de divulgar desempenho.</p>
+<p>• Agressão e identificação de participantes exigem dados específicos; OHLCV não basta.</p>
+</section>
+</main>
+<footer><div class="wrap">WIN Intelligence • Protótipo local 0.1 • Não transmite ordens e não fornece sinais ao vivo. Exemplo demonstrativo não representa histórico real.</div></footer>
+<script>
+const $=id=>document.getElementById(id);
+let allBars=[];
+function norm(s){return (s||'').toString().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function parseNum(v){if(v==null)return NaN;let s=String(v).trim().replace(/\\s/g,'');if(!s)return NaN;
+ if(s.includes(',')&&s.includes('.')){if(s.lastIndexOf(',')>s.lastIndexOf('.'))s=s.replace(/\\./g,'').replace(',','.');else s=s.replace(/,/g,'');}
+ else if(s.includes(','))s=s.replace(',','.');return Number(s);}
+function parseDate(v){let s=String(v||'').trim();if(!s)return null;
+ let m=s.match(/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})(?:\\s+(\\d{1,2}):(\\d{2})(?::(\\d{2}))?)?$/);
+ if(m)return new Date(+m[3],+m[2]-1,+m[1],+(m[4]||0),+(m[5]||0),+(m[6]||0));
+ let d=new Date(s);return isNaN(d)?null:d;}
+function parseCSV(txt){let lines=txt.replace(/^\\uFEFF/,'').split(/\\r?\\n/).filter(x=>x.trim());if(lines.length<2)throw Error('CSV vazio ou sem linhas de dados.');
+ let sep=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?';':',';
+ const split=line=>{let out=[],cur='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c=='"'){if(q&&line[i+1]=='"'){cur+='"';i++;}else q=!q;}else if(c===sep&&!q){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out;};
+ let head=split(lines[0]).map(norm), ix={};
+ const find=names=>head.findIndex(h=>names.some(n=>h===n||h.includes(n)));
+ ix.date=find(['datahora','datetime','timestamp','data']);ix.time=find(['hora']);
+ ix.open=find(['abertura','open']);ix.high=find(['maxima','high']);ix.low=find(['minima','low']);ix.close=find(['fechamento','close','ultimo','last']);ix.vol=find(['volume','quantidade','qtd']);
+ if(ix.date<0||ix.open<0||ix.high<0||ix.low<0||ix.close<0)throw Error('Não reconheci as colunas. Preciso de data/hora, abertura, máxima, mínima e fechamento. Verifique o cabeçalho do CSV.');
+ let out=[];for(let i=1;i<lines.length;i++){let a=split(lines[i]);let dt=parseDate(a[ix.date]);if(dt&&ix.time>=0&&a[ix.date].trim().length<=10){let t=a[ix.time]||'00:00';let z=t.match(/(\\d{1,2}):(\\d{2})(?::(\\d{2}))?/);if(z)dt.setHours(+z[1],+z[2],+(z[3]||0));}
+ let o=parseNum(a[ix.open]),h=parseNum(a[ix.high]),l=parseNum(a[ix.low]),c=parseNum(a[ix.close]),v=ix.vol>=0?parseNum(a[ix.vol]):0;
+ if(dt&&[o,h,l,c].every(Number.isFinite)&&h>=Math.max(o,c,l)&&l<=Math.min(o,c,h))out.push({dt,o,h,l,c,v:Number.isFinite(v)?v:0});}
+ if(!out.length)throw Error('Nenhuma linha válida encontrada. Confira formato de data e números.');
+ out.sort((a,b)=>a.dt-b.dt);return {out,head};}
+function keyDay(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function aggregate5(data){let groups=new Map();for(let b of data){let d=new Date(b.dt);d.setMinutes(Math.floor(d.getMinutes()/5)*5,0,0);let k=d.getTime();if(!groups.has(k))groups.set(k,{dt:d,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v});else{let g=groups.get(k);g.h=Math.max(g.h,b.h);g.l=Math.min(g.l,b.l);g.c=b.c;g.v+=b.v;}}
+ return [...groups.values()].sort((a,b)=>a.dt-b.dt);}
+function calc(data){let e20=null,e200=null,a20=2/21,a200=2/201,day='',cumPV=0,cumV=0;for(let b of data){e20=e20==null?b.c:e20+(b.c-e20)*a20;e200=e200==null?b.c:e200+(b.c-e200)*a200;
+ let k=keyDay(b.dt);if(k!==day){day=k;cumPV=0;cumV=0;}let tp=(b.h+b.l+b.c)/3;cumPV+=tp*b.v;cumV+=b.v;b.ema20=e20;b.ema200=e200;b.vwap=cumV?cumPV/cumV:NaN;}return data;}
+function fmt(n){return Number.isFinite(n)?n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—'}
+function render(data,rawCount){let days=new Set(data.map(b=>keyDay(b.dt))).size;let valid=data.length;let last=data.at(-1);let cov=Math.min(100,Math.round(valid/Math.max(rawCount,1)*100));
+ $('days').textContent=days;$('bars').textContent=valid.toLocaleString('pt-BR');$('last').textContent=fmt(last.c);$('coverage').textContent=cov+'%';$('vwap').textContent=fmt(last.vwap);$('ema20').textContent=fmt(last.ema20);$('ema200').textContent=fmt(last.ema200);
+ $('vwapState').textContent=last.c>last.vwap?'Preço acima da VWAP':last.c<last.vwap?'Preço abaixo da VWAP':'Preço na VWAP';$('vwapState').className=last.c>last.vwap?'good':last.c<last.vwap?'bad':'muted';
+ $('volume').textContent=data.reduce((s,b)=>s+b.v,0).toLocaleString('pt-BR',{maximumFractionDigits:0});
+ $('rows').innerHTML=data.slice(-30).reverse().map(b=>'<tr><td>'+b.dt.toLocaleString('pt-BR')+'</td><td>'+fmt(b.o)+'</td><td>'+fmt(b.h)+'</td><td>'+fmt(b.l)+'</td><td>'+fmt(b.c)+'</td><td>'+b.v.toLocaleString('pt-BR')+'</td><td>'+fmt(b.vwap)+'</td><td>'+fmt(b.ema20)+'</td><td>'+fmt(b.ema200)+'</td></tr>').join('');
+ allBars=data;}
+function load(txt,source){try{let p=parseCSV(txt);let m5=aggregate5(p.out);calc(m5);render(m5,p.out.length);$('status').className='notice';$('status').textContent='Arquivo lido: '+p.out.length.toLocaleString('pt-BR')+' candles válidos; '+m5.length.toLocaleString('pt-BR')+' candles M5 gerados. Dados carregados localmente.';$('mapping').textContent='Cabeçalhos identificados: '+p.head.join(' | ');}catch(e){$('status').textContent='Não foi possível processar: '+e.message;$('mapping').textContent='';}}
+$('csvFile').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>load(r.result,f.name);r.readAsText(f);});
+$('demoBtn').addEventListener('click',()=>{let s='data;abertura;maxima;minima;fechamento;volume\\n';let base=new Date(2026,10,2,9,0);for(let d=0;d<3;d++)for(let i=0;i<72;i++){let dt=new Date(base);dt.setDate(base.getDate()+d);dt.setMinutes(i);let x=128000+d*250+i*2+Math.sin(i/5)*18;let o=x-3,c=x+Math.sin(i/3)*8,h=Math.max(o,c)+7,l=Math.min(o,c)-7;s+=dt.toLocaleDateString('pt-BR')+' '+dt.toLocaleTimeString('pt-BR')+';'+o.toFixed(2)+';'+h.toFixed(2)+';'+l.toFixed(2)+';'+c.toFixed(2)+';'+(100+i*3)+'\\n';}load(s,'demo');$('status').textContent='Exemplo demonstrativo carregado. NÃO são cotações reais e não devem ser usados para avaliar a estratégia.';});
+</script></body></html>
